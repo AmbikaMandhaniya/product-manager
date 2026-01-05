@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Manager</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-toggle button {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .view-toggle button:hover {
+            background-color: #f5f5f5;
+        }
+
+        .view-toggle button.active {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .add-btn {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: #45a049;
+        }
+
+        .content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        /* List View (Table) */
+        .list-view {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f9f9f9;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: opacity 0.2s;
+        }
+
+        .edit-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .edit-btn:hover, .delete-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Card View (Grid) */
+        .card-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .product-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .product-card .price {
+            font-size: 20px;
+            color: #4CAF50;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .product-card .category {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .product-card .stock {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .product-card .description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .error {
+            color: #f44336;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .form-group.has-error input,
+        .form-group.has-error textarea {
+            border-color: #f44336;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .cancel-btn, .submit-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background-color: #f5f5f5;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .pagination .page-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .view-toggle, .add-btn {
+                width: 100%;
+            }
+
+            .card-view {
+                grid-template-columns: 1fr;
+            }
+
+            .list-view {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // Initial sample data
+        const initialProducts = [
+            { id: 1, name: 'Laptop', price: 999, category: 'Electronics', stock: 15, description: 'High-performance laptop for work and gaming' },
+            { id: 2, name: 'Smartphone', price: 699, category: 'Electronics', stock: 30, description: 'Latest model with advanced features' },
+            { id: 3, name: 'Desk Chair', price: 199, category: 'Furniture', stock: 20, description: 'Ergonomic office chair with lumbar support' },
+            { id: 4, name: 'Coffee Maker', price: 79, category: 'Appliances', stock: 25, description: 'Programmable coffee maker with thermal carafe' },
+            { id: 5, name: 'Wireless Mouse', price: 29, category: 'Electronics', stock: 50, description: 'Ergonomic wireless mouse with long battery life' },
+            { id: 6, name: 'Bookshelf', price: 149, category: 'Furniture', stock: 10, description: 'Wooden bookshelf with 5 shelves' },
+            { id: 7, name: 'Blender', price: 59, category: 'Appliances', stock: 18, description: 'High-speed blender for smoothies and more' },
+            { id: 8, name: 'Monitor', price: 299, category: 'Electronics', stock: 12, description: '27-inch 4K monitor with HDR support' },
+        ];
+
+        function App() {
+            const [products, setProducts] = useState(initialProducts);
+            const [view, setView] = useState('list');
+            const [searchTerm, setSearchTerm] = useState('');
+            const [debouncedSearch, setDebouncedSearch] = useState('');
+            const [showModal, setShowModal] = useState(false);
+            const [editingProduct, setEditingProduct] = useState(null);
+            const [currentPage, setCurrentPage] = useState(1);
+            const itemsPerPage = 6;
+
+            // Debounce search
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setDebouncedSearch(searchTerm);
+                    setCurrentPage(1);
+                }, 500);
+
+                return () => clearTimeout(timer);
+            }, [searchTerm]);
+
+            // Filter products
+            const filteredProducts = products.filter(product =>
+                product.name.toLowerCase().includes(debouncedSearch.toLowerCase())
+            );
+
+            // Pagination
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentProducts = filteredProducts.slice(startIndex, endIndex);
+
+            const handleAddProduct = () => {
+                setEditingProduct(null);
+                setShowModal(true);
+            };
+
+            const handleEditProduct = (product) => {
+                setEditingProduct(product);
+                setShowModal(true);
+            };
+
+            const handleDeleteProduct = (id) => {
+                if (window.confirm('Are you sure you want to delete this product?')) {
+                    setProducts(products.filter(p => p.id !== id));
+                }
+            };
+
+            const handleSaveProduct = (product) => {
+                if (editingProduct) {
+                    setProducts(products.map(p => p.id === product.id ? product : p));
+                } else {
+                    const newProduct = {
+                        ...product,
+                        id: Math.max(...products.map(p => p.id), 0) + 1
+                    };
+                    setProducts([...products, newProduct]);
+                }
+                setShowModal(false);
+            };
+
+            const handlePageChange = (page) => {
+                setCurrentPage(page);
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>Product Manager</h1>
+                        <div className="controls">
+                            <div className="search-box">
+                                <input
+                                    type="text"
+                                    placeholder="Search products..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <div className="view-toggle">
+                                <button
+                                    className={view === 'list' ? 'active' : ''}
+                                    onClick={() => setView('list')}
+                                >
+                                    List View
+                                </button>
+                                <button
+                                    className={view === 'card' ? 'active' : ''}
+                                    onClick={() => setView('card')}
+                                >
+                                    Card View
+                                </button>
+                            </div>
+                            <button className="add-btn" onClick={handleAddProduct}>
+                                Add Product
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="content">
+                        {currentProducts.length === 0 ? (
+                            <div className="empty-state">
+                                <p>No products found</p>
+                            </div>
+                        ) : view === 'list' ? (
+                            <ListView
+                                products={currentProducts}
+                                onEdit={handleEditProduct}
+                                onDelete={handleDeleteProduct}
+                            />
+                        ) : (
+                            <CardView
+                                products={currentProducts}
+                                onEdit={handleEditProduct}
+                                onDelete={handleDeleteProduct}
+                            />
+                        )}
+                    </div>
+
+                    {filteredProducts.length > 0 && (
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={handlePageChange}
+                        />
+                    )}
+
+                    {showModal && (
+                        <ProductModal
+                            product={editingProduct}
+                            onSave={handleSaveProduct}
+                            onClose={() => setShowModal(false)}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function ListView({ products, onEdit, onDelete }) {
+            return (
+                <div className="list-view">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {products.map(product => (
+                                <tr key={product.id}>
+                                    <td>{product.name}</td>
+                                    <td>${product.price}</td>
+                                    <td>{product.category}</td>
+                                    <td>{product.stock}</td>
+                                    <td>{product.description || '-'}</td>
+                                    <td>
+                                        <div className="actions">
+                                            <button
+                                                className="edit-btn"
+                                                onClick={() => onEdit(product)}
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                className="delete-btn"
+                                                onClick={() => onDelete(product.id)}
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        }
+
+        function CardView({ products, onEdit, onDelete }) {
+            return (
+                <div className="card-view">
+                    {products.map(product => (
+                        <div key={product.id} className="product-card">
+                            <h3>{product.name}</h3>
+                            <div className="price">${product.price}</div>
+                            <div className="category">{product.category}</div>
+                            <div className="stock">Stock: {product.stock}</div>
+                            {product.description && (
+                                <div className="description">{product.description}</div>
+                            )}
+                            <div className="actions">
+                                <button
+                                    className="edit-btn"
+                                    onClick={() => onEdit(product)}
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    className="delete-btn"
+                                    onClick={() => onDelete(product.id)}
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function ProductModal({ product, onSave, onClose }) {
+            const [formData, setFormData] = useState({
+                name: product?.name || '',
+                price: product?.price || '',
+                category: product?.category || '',
+                stock: product?.stock || '',
+                description: product?.description || ''
+            });
+
+            const [errors, setErrors] = useState({});
+
+            const validate = () => {
+                const newErrors = {};
+
+                if (!formData.name.trim()) {
+                    newErrors.name = 'Name is required';
+                }
+
+                if (!formData.price || formData.price <= 0) {
+                    newErrors.price = 'Price must be a positive number';
+                }
+
+                if (!formData.category.trim()) {
+                    newErrors.category = 'Category is required';
+                }
+
+                if (formData.stock !== '' && formData.stock < 0) {
+                    newErrors.stock = 'Stock cannot be negative';
+                }
+
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                if (validate()) {
+                    onSave({
+                        ...formData,
+                        id: product?.id,
+                        price: parseFloat(formData.price),
+                        stock: formData.stock === '' ? 0 : parseInt(formData.stock)
+                    });
+                }
+            };
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+                // Clear error when user starts typing
+                if (errors[name]) {
+                    setErrors(prev => ({
+                        ...prev,
+                        [name]: ''
+                    }));
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <h2>{product ? 'Edit Product' : 'Add Product'}</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className={`form-group ${errors.name ? 'has-error' : ''}`}>
+                                <label>Name *</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                />
+                                {errors.name && <div className="error">{errors.name}</div>}
+                            </div>
+
+                            <div className={`form-group ${errors.price ? 'has-error' : ''}`}>
+                                <label>Price *</label>
+                                <input
+                                    type="number"
+                                    name="price"
+                                    step="0.01"
+                                    value={formData.price}
+                                    onChange={handleChange}
+                                />
+                                {errors.price && <div className="error">{errors.price}</div>}
+                            </div>
+
+                            <div className={`form-group ${errors.category ? 'has-error' : ''}`}>
+                                <label>Category *</label>
+                                <input
+                                    type="text"
+                                    name="category"
+                                    value={formData.category}
+                                    onChange={handleChange}
+                                />
+                                {errors.category && <div className="error">{errors.category}</div>}
+                            </div>
+
+                            <div className={`form-group ${errors.stock ? 'has-error' : ''}`}>
+                                <label>Stock</label>
+                                <input
+                                    type="number"
+                                    name="stock"
+                                    value={formData.stock}
+                                    onChange={handleChange}
+                                />
+                                {errors.stock && <div className="error">{errors.stock}</div>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Description</label>
+                                <textarea
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                />
+                            </div>
+
+                            <div className="modal-actions">
+                                <button type="button" className="cancel-btn" onClick={onClose}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="submit-btn">
+                                    {product ? 'Update' : 'Add'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        function Pagination({ currentPage, totalPages, onPageChange }) {
+            const pages = [];
+            
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+
+            return (
+                <div className="pagination">
+                    <button
+                        onClick={() => onPageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                    >
+                        Previous
+                    </button>
+                    
+                    {pages.map(page => (
+                        <button
+                            key={page}
+                            className={currentPage === page ? 'active' : ''}
+                            onClick={() => onPageChange(page)}
+                        >
+                            {page}
+                        </button>
+                    ))}
+                    
+                    <button
+                        onClick={() => onPageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                    >
+                        Next
+                    </button>
+                    
+                    <span className="page-info">
+                        Page {currentPage} of {totalPages}
+                    </span>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
